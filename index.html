@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Magic Potion Maker</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&family=Roboto+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .mono {
+            font-family: 'Roboto Mono', monospace;
+        }
+        .message-box {
+            transition: opacity 0.5s ease-in-out;
+        }
+    </style>
+</head>
+<body class="bg-gray-900 text-white flex items-center justify-center min-h-screen p-4">
+
+    <!-- Start Page -->
+    <div id="startPage" class="w-full max-w-2xl text-center">
+        <div class="bg-gray-800 rounded-2xl shadow-2xl p-8 border border-gray-700">
+            <h1 class="text-5xl font-bold text-purple-400 mb-4">Magic Potion Maker</h1>
+            <p class="text-gray-300 text-lg mb-8">Welcome, apprentice! To craft a potion of ultimate wisdom, you must first solve its magical algebraic formula. Are you ready?</p>
+            <button id="startButton" class="bg-purple-500 hover:bg-purple-600 text-gray-900 font-bold py-3 px-10 rounded-lg text-xl transition duration-300 shadow-lg hover:shadow-purple-500/50">
+                Start Game
+            </button>
+        </div>
+    </div>
+
+    <!-- Game Page (Initially Hidden) -->
+    <div id="gamePage" class="w-full max-w-2xl bg-gray-800 rounded-2xl shadow-2xl p-8 border border-gray-700 hidden">
+        <header class="text-center mb-6">
+            <h1 class="text-4xl font-bold text-purple-400">Magic Potion Maker</h1>
+            <p class="text-gray-400 mt-2">Find the value of 'x' to mix the perfect potion.</p>
+        </header>
+
+        <main>
+            <div class="bg-gray-900 rounded-lg p-6 mb-6 text-center">
+                <p class="text-gray-300 text-lg mb-2">The Formula:</p>
+                <p class="text-3xl font-bold text-white mono tracking-wider">5x - 7 = 2x + 11</p>
+            </div>
+
+            <div class="flex flex-col sm:flex-row gap-4 mb-6">
+                <input type="number" id="answerInput" placeholder="Enter the value of x..." class="w-full bg-gray-700 text-white placeholder-gray-400 border-2 border-gray-600 rounded-lg px-4 py-3 text-lg focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-purple-500 transition">
+                <button id="submitBtn" class="bg-purple-500 hover:bg-purple-600 text-gray-900 font-bold py-3 px-8 rounded-lg text-lg transition duration-300 shadow-lg hover:shadow-purple-500/50">
+                    Mix Potion
+                </button>
+            </div>
+
+            <div class="text-center text-lg text-gray-400 mb-6">
+                <p>Attempts remaining: <span id="attempts" class="font-bold text-yellow-400">3</span></p>
+            </div>
+
+            <div id="messageBox" class="message-box opacity-0 min-h-[80px] bg-gray-700/50 border border-gray-600 rounded-lg p-4 text-center">
+                <p id="messageText" class="text-lg"></p>
+            </div>
+            
+            <div class="text-center mt-8">
+                 <p class="text-sm text-gray-500 italic">“I made a math potion. Now my brain is 10x smarter and my calculator is scared of me!”</p>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        // --- Game State ---
+        const correctAnswer = 6;
+        let attemptsLeft = 3;
+        const hints = [
+            "Hint: Your first step is to gather all the 'x' terms on one side of the equation and all the numbers on the other.",
+            "Hint: Try subtracting '2x' from both sides. Your equation should then look like this: 3x - 7 = 11.",
+            "Hint: You are very close! If you have 3x = 18, what is the final step to find the value of a single 'x'?"
+        ];
+
+        // --- DOM Elements ---
+        const startPage = document.getElementById('startPage');
+        const gamePage = document.getElementById('gamePage');
+        const startButton = document.getElementById('startButton');
+        const answerInput = document.getElementById('answerInput');
+        const submitBtn = document.getElementById('submitBtn');
+        const attemptsSpan = document.getElementById('attempts');
+        const messageBox = document.getElementById('messageBox');
+        const messageText = document.getElementById('messageText');
+
+        // --- Event Listeners ---
+        startButton.addEventListener('click', () => {
+            startPage.classList.add('hidden');
+            gamePage.classList.remove('hidden');
+        });
+
+        submitBtn.addEventListener('click', checkAnswer);
+        answerInput.addEventListener('keydown', (event) => {
+            if (event.key === 'Enter') {
+                checkAnswer();
+            }
+        });
+
+        // --- Functions ---
+        function showMessage(text, colorClass) {
+            messageText.innerHTML = text; // Use innerHTML to allow for formatted explanations
+            messageBox.className = `message-box opacity-100 min-h-[80px] bg-gray-700/50 border rounded-lg p-4 text-center ${colorClass} border-${colorClass.split('-')[1]}-500`;
+        }
+
+        function checkAnswer() {
+            if (attemptsLeft === 0) return;
+
+            const userAnswer = parseInt(answerInput.value, 10);
+
+            if (isNaN(userAnswer)) {
+                showMessage("Please enter a valid number.", "text-yellow-400");
+                return;
+            }
+
+            if (userAnswer === correctAnswer) {
+                // Correct Answer
+                showMessage("Success! The potion bubbles and glows. You've found the correct value!", "text-green-400");
+                attemptsLeft = 0;
+                submitBtn.disabled = true;
+                submitBtn.textContent = "Success!";
+                submitBtn.classList.remove('hover:bg-purple-600');
+                submitBtn.classList.add('bg-green-600');
+                answerInput.disabled = true;
+            } else {
+                // Incorrect Answer
+                attemptsLeft--;
+                attemptsSpan.textContent = attemptsLeft;
+                answerInput.value = '';
+
+                if (attemptsLeft > 0) {
+                    showMessage(`The mixture sputters. Not quite right. ${hints[3 - attemptsLeft - 1]}`, "text-yellow-400");
+                } else {
+                    showMessage("You've run out of attempts! The correct answer was 6.", "text-red-400");
+                    showExplanation();
+                    submitBtn.disabled = true;
+                    submitBtn.textContent = "Failed";
+                    submitBtn.classList.remove('hover:bg-purple-600');
+                    submitBtn.classList.add('bg-red-600');
+                    answerInput.disabled = true;
+                }
+            }
+        }
+
+        function showExplanation() {
+            const explanation = `
+                <h3 class="font-bold text-xl mb-2 text-white">Explanation:</h3>
+                <ol class="text-left list-decimal list-inside space-y-2 text-gray-300">
+                    <li><b>Goal:</b> Isolate 'x' on one side. The starting formula is <span class="mono">5x - 7 = 2x + 11</span>.</li>
+                    <li><b>Move 'x' terms:</b> Subtract '2x' from both sides to gather the variables.
+                        <ul>
+                            <li class="ml-4 mono">5x - 2x - 7 = 2x - 2x + 11</li>
+                            <li class="ml-4 mono">3x - 7 = 11</li>
+                        </ul>
+                    </li>
+                     <li><b>Move constant numbers:</b> Add '7' to both sides to isolate the 'x' term.
+                        <ul>
+                            <li class="ml-4 mono">3x - 7 + 7 = 11 + 7</li>
+                            <li class="ml-4 mono">3x = 18</li>
+                        </ul>
+                    </li>
+                    <li><b>Solve for 'x':</b> Divide both sides by 3.
+                        <ul>
+                            <li class="ml-4 mono">3x / 3 = 18 / 3</li>
+                            <li class="ml-4 mono">x = 6</li>
+                        </ul>
+                    </li>
+                </ol>
+            `;
+            showMessage(explanation, 'text-red-400');
+        }
+    </script>
+</body>
+</html>
